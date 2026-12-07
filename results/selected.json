@@ -1,0 +1,14 @@
+{
+  "count": {
+    "taste": 1.2,
+    "uniform": 0.4
+  },
+  "mf": {
+    "taste": 0.05,
+    "uniform": 0.0
+  },
+  "neighbors": {
+    "taste": 1.2,
+    "uniform": 0.4
+  }
+}

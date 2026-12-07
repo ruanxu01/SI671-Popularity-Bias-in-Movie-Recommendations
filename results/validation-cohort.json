@@ -1,0 +1,16 @@
+{
+  "active_users": 4111,
+  "cold_targets": 7380,
+  "period_ratings": 202106,
+  "positive_targets": 77656,
+  "positive_users": 3932,
+  "sample_users": 20000,
+  "taste_cutpoints": [
+    0.7760620819298253,
+    0.8516251536968462
+  ],
+  "train_mean_taste": 0.7961380860382206,
+  "users_without_training_positives": 17,
+  "warm_targets": 70276,
+  "warm_users": 3861
+}

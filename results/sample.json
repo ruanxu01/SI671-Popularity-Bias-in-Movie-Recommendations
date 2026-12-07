@@ -1,0 +1,13 @@
+{
+  "archive_ratings": 32000204,
+  "before_window_ratings": 2227107,
+  "catalog": 55997,
+  "eligible_users": 26651,
+  "member_md5": {
+    "movies.csv": "0df90835c19151f9d819d0822e190797",
+    "ratings.csv": "cf12b74f9ad4b94a011f079e26d4270a"
+  },
+  "training_ratings": 3233827,
+  "training_window_ratings": 4313538,
+  "users": 20000
+}
