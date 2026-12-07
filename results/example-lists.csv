@@ -1,0 +1,121 @@
+model,seed,policy,rank,movieId,title,popularity,warm_hit
+count,0,base,1,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+count,0,base,2,109487,Interstellar (2014),0.9707606506628694,False
+count,0,base,3,356,Forrest Gump (1994),0.9647972501613523,True
+count,0,base,4,134130,The Martian (2015),0.9530901082913846,False
+count,0,base,5,60069,WALL·E (2008),0.952063227722571,False
+count,0,base,6,122914,Avengers: Infinity War - Part II (2019),0.9471103779012672,False
+count,0,base,7,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+count,0,base,8,68954,Up (2009),0.9408622177968797,False
+count,0,base,9,91529,"Dark Knight Rises, The (2012)",0.9396767884512782,False
+count,0,base,10,3578,Gladiator (2000),0.9391476030750053,False
+count,0,uniform,1,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+count,0,uniform,2,109487,Interstellar (2014),0.9707606506628694,False
+count,0,uniform,3,356,Forrest Gump (1994),0.9647972501613523,True
+count,0,uniform,4,134130,The Martian (2015),0.9530901082913846,False
+count,0,uniform,5,60069,WALL·E (2008),0.952063227722571,False
+count,0,uniform,6,122914,Avengers: Infinity War - Part II (2019),0.9471103779012672,False
+count,0,uniform,7,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+count,0,uniform,8,68954,Up (2009),0.9408622177968797,False
+count,0,uniform,9,91529,"Dark Knight Rises, The (2012)",0.9396767884512782,False
+count,0,uniform,10,3578,Gladiator (2000),0.9391476030750053,False
+count,0,taste,1,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+count,0,taste,2,109487,Interstellar (2014),0.9707606506628694,False
+count,0,taste,3,356,Forrest Gump (1994),0.9647972501613523,True
+count,0,taste,4,134130,The Martian (2015),0.9530901082913846,False
+count,0,taste,5,60069,WALL·E (2008),0.952063227722571,False
+count,0,taste,6,122914,Avengers: Infinity War - Part II (2019),0.9471103779012672,False
+count,0,taste,7,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+count,0,taste,8,68954,Up (2009),0.9408622177968797,False
+count,0,taste,9,91529,"Dark Knight Rises, The (2012)",0.9396767884512782,False
+count,0,taste,10,3578,Gladiator (2000),0.9391476030750053,False
+count,0,matched,1,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+count,0,matched,2,109487,Interstellar (2014),0.9707606506628694,False
+count,0,matched,3,356,Forrest Gump (1994),0.9647972501613523,True
+count,0,matched,4,134130,The Martian (2015),0.9530901082913846,False
+count,0,matched,5,60069,WALL·E (2008),0.952063227722571,False
+count,0,matched,6,122914,Avengers: Infinity War - Part II (2019),0.9471103779012672,False
+count,0,matched,7,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+count,0,matched,8,68954,Up (2009),0.9408622177968797,False
+count,0,matched,9,91529,"Dark Knight Rises, The (2012)",0.9396767884512782,False
+count,0,matched,10,3578,Gladiator (2000),0.9391476030750053,False
+neighbors,0,base,1,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+neighbors,0,base,2,47,Seven (a.k.a. Se7en) (1995),0.9206493701505912,False
+neighbors,0,base,3,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+neighbors,0,base,4,48516,"Departed, The (2006)",0.922942240783741,False
+neighbors,0,base,5,50,"Usual Suspects, The (1995)",0.91940207820495,False
+neighbors,0,base,6,48780,"Prestige, The (2006)",0.9294286680984245,False
+neighbors,0,base,7,356,Forrest Gump (1994),0.9647972501613523,True
+neighbors,0,base,8,56782,There Will Be Blood (2007),0.8581420595940753,False
+neighbors,0,base,9,109487,Interstellar (2014),0.9707606506628694,False
+neighbors,0,base,10,60069,WALL·E (2008),0.952063227722571,False
+neighbors,0,uniform,1,47,Seven (a.k.a. Se7en) (1995),0.9206493701505912,False
+neighbors,0,uniform,2,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+neighbors,0,uniform,3,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+neighbors,0,uniform,4,48516,"Departed, The (2006)",0.922942240783741,False
+neighbors,0,uniform,5,50,"Usual Suspects, The (1995)",0.91940207820495,False
+neighbors,0,uniform,6,56782,There Will Be Blood (2007),0.8581420595940753,False
+neighbors,0,uniform,7,48780,"Prestige, The (2006)",0.9294286680984245,False
+neighbors,0,uniform,8,356,Forrest Gump (1994),0.9647972501613523,True
+neighbors,0,uniform,9,109487,Interstellar (2014),0.9707606506628694,False
+neighbors,0,uniform,10,60069,WALL·E (2008),0.952063227722571,False
+neighbors,0,taste,1,47,Seven (a.k.a. Se7en) (1995),0.9206493701505912,False
+neighbors,0,taste,2,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+neighbors,0,taste,3,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+neighbors,0,taste,4,48516,"Departed, The (2006)",0.922942240783741,False
+neighbors,0,taste,5,50,"Usual Suspects, The (1995)",0.91940207820495,False
+neighbors,0,taste,6,56782,There Will Be Blood (2007),0.8581420595940753,False
+neighbors,0,taste,7,48780,"Prestige, The (2006)",0.9294286680984245,False
+neighbors,0,taste,8,356,Forrest Gump (1994),0.9647972501613523,True
+neighbors,0,taste,9,109487,Interstellar (2014),0.9707606506628694,False
+neighbors,0,taste,10,60069,WALL·E (2008),0.952063227722571,False
+neighbors,0,matched,1,47,Seven (a.k.a. Se7en) (1995),0.9206493701505912,False
+neighbors,0,matched,2,593,"Silence of the Lambs, The (1991)",0.9462328666005438,False
+neighbors,0,matched,3,318,"Shawshank Redemption, The (1994)",0.987042705929128,True
+neighbors,0,matched,4,48516,"Departed, The (2006)",0.922942240783741,False
+neighbors,0,matched,5,50,"Usual Suspects, The (1995)",0.91940207820495,False
+neighbors,0,matched,6,48780,"Prestige, The (2006)",0.9294286680984245,False
+neighbors,0,matched,7,56782,There Will Be Blood (2007),0.8581420595940753,False
+neighbors,0,matched,8,356,Forrest Gump (1994),0.9647972501613523,True
+neighbors,0,matched,9,109487,Interstellar (2014),0.9707606506628694,False
+neighbors,0,matched,10,60069,WALL·E (2008),0.952063227722571,False
+mf,19,base,1,170705,Band of Brothers (2001),0.7266809272349027,False
+mf,19,base,2,171011,Planet Earth II (2016),0.6941216620163948,False
+mf,19,base,3,159817,Planet Earth (2006),0.729489697425915,False
+mf,19,base,4,179135,Blue Planet II (2017),0.6396498362181339,False
+mf,19,base,5,171495,Cosmos,0.5863529783142828,False
+mf,19,base,6,7926,High and Low (Tengoku to jigoku) (1963),0.5787798819051108,False
+mf,19,base,7,1289,Koyaanisqatsi (a.k.a. Koyaanisqatsi: Life Out of Balance) (1983),0.5747831860036601,False
+mf,19,base,8,163809,Over the Garden Wall (2013),0.6680839715141466,False
+mf,19,base,9,26082,Harakiri (Seppuku) (1962),0.6164469189546316,False
+mf,19,base,10,105250,"Century of the Self, The (2002)",0.4856347047942217,False
+mf,19,uniform,1,170705,Band of Brothers (2001),0.7266809272349027,False
+mf,19,uniform,2,171011,Planet Earth II (2016),0.6941216620163948,False
+mf,19,uniform,3,159817,Planet Earth (2006),0.729489697425915,False
+mf,19,uniform,4,179135,Blue Planet II (2017),0.6396498362181339,False
+mf,19,uniform,5,171495,Cosmos,0.5863529783142828,False
+mf,19,uniform,6,7926,High and Low (Tengoku to jigoku) (1963),0.5787798819051108,False
+mf,19,uniform,7,1289,Koyaanisqatsi (a.k.a. Koyaanisqatsi: Life Out of Balance) (1983),0.5747831860036601,False
+mf,19,uniform,8,163809,Over the Garden Wall (2013),0.6680839715141466,False
+mf,19,uniform,9,26082,Harakiri (Seppuku) (1962),0.6164469189546316,False
+mf,19,uniform,10,105250,"Century of the Self, The (2002)",0.4856347047942217,False
+mf,19,taste,1,170705,Band of Brothers (2001),0.7266809272349027,False
+mf,19,taste,2,171011,Planet Earth II (2016),0.6941216620163948,False
+mf,19,taste,3,159817,Planet Earth (2006),0.729489697425915,False
+mf,19,taste,4,179135,Blue Planet II (2017),0.6396498362181339,False
+mf,19,taste,5,171495,Cosmos,0.5863529783142828,False
+mf,19,taste,6,7926,High and Low (Tengoku to jigoku) (1963),0.5787798819051108,False
+mf,19,taste,7,1289,Koyaanisqatsi (a.k.a. Koyaanisqatsi: Life Out of Balance) (1983),0.5747831860036601,False
+mf,19,taste,8,105250,"Century of the Self, The (2002)",0.4856347047942217,False
+mf,19,taste,9,163809,Over the Garden Wall (2013),0.6680839715141466,False
+mf,19,taste,10,26082,Harakiri (Seppuku) (1962),0.6164469189546316,False
+mf,19,matched,1,170705,Band of Brothers (2001),0.7266809272349027,False
+mf,19,matched,2,171011,Planet Earth II (2016),0.6941216620163948,False
+mf,19,matched,3,159817,Planet Earth (2006),0.729489697425915,False
+mf,19,matched,4,179135,Blue Planet II (2017),0.6396498362181339,False
+mf,19,matched,5,171495,Cosmos,0.5863529783142828,False
+mf,19,matched,6,7926,High and Low (Tengoku to jigoku) (1963),0.5787798819051108,False
+mf,19,matched,7,1289,Koyaanisqatsi (a.k.a. Koyaanisqatsi: Life Out of Balance) (1983),0.5747831860036601,False
+mf,19,matched,8,163809,Over the Garden Wall (2013),0.6680839715141466,False
+mf,19,matched,9,105250,"Century of the Self, The (2002)",0.4856347047942217,False
+mf,19,matched,10,26082,Harakiri (Seppuku) (1962),0.6164469189546316,False

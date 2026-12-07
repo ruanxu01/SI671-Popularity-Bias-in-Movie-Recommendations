@@ -1,0 +1,10 @@
+{
+  "example_taste": 0.6800529512635641,
+  "example_warm_targets": 16,
+  "head_items": 11200,
+  "head_training_rating_share": 0.9533475352886843,
+  "test_head_target_share": 0.9132545494895694,
+  "test_mean_taste": 0.7242386899371285,
+  "test_median_eligible": 55593.0,
+  "test_median_warm_targets": 6.0
+}
