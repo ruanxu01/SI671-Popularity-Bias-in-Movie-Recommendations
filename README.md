@@ -45,6 +45,8 @@ python -m study.allocation
 python -m study.figures
 ```
 
+**Reproduction check.** A second run in an empty output directory, starting from the ZIP and configuration on Windows x64 with CPython 3.13.8, reproduced all 16 published CSV/JSON files and all 20 test rank arrays byte for byte. The audit checked exclusions and uniqueness on all 55,760 test lists, then compared a fixed sample against exhaustive sorting. All seven protocol tests passed. To compare your rerun with the checked-in numerical results, run `git diff -- results`.
+
 ## Inspect the evidence
 
 | Question | Artifact |
