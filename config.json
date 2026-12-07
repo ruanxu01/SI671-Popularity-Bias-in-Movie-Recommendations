@@ -1,0 +1,30 @@
+{
+  "sample_seed": 671,
+  "max_users": 20000,
+  "min_train": 10,
+  "positive": 4,
+  "k": 10,
+  "grid": [
+    0,
+    0.02,
+    0.05,
+    0.1,
+    0.2,
+    0.4,
+    0.8,
+    1.2
+  ],
+  "retention": 0.95,
+  "neighbors": 60,
+  "similarity_shrinkage": 20,
+  "factors": 12,
+  "als_iterations": 8,
+  "als_ridge": 12,
+  "mf_seeds": [
+    19,
+    37,
+    73
+  ],
+  "bootstrap_seed": 1211,
+  "bootstrap_replicates": 2000
+}
