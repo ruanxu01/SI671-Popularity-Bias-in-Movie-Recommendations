@@ -1,6 +1,6 @@
 # Popularity Bias in Movie Recommendations
 
-Can a movie recommender give more titles a place in its top ten while preserving ranking accuracy? For item-neighbor collaborative filtering, taste-scaled reranking reached **1,041 distinct movies versus 649** on the same 2,788 held-out users. It retained **98.7% of baseline NDCG@10**. The users whose training histories contained less popular films received the largest exposure change and incurred the largest accuracy loss.
+For item-neighbor collaborative filtering, taste-scaled reranking reached **1,041 distinct movies versus 649** across 2,788 held-out users and retained **98.7% of baseline NDCG@10**. Of those users, 151 received a long-tail movie. None of the 567 tail slots matched an observed positive rating for its recipient.
 
 [Read the five-page paper](report/paper.pdf)
 
@@ -29,7 +29,9 @@ python -m pytest -q
 python -m study
 ```
 
-The runner regenerates the cohort, fits the baselines, selects penalties on validation, evaluates those decisions on test, and rebuilds aggregate CSVs and the paper's figure PDFs. It runs the [independent ranking audit](study/verify.py) and the exploratory allocation controls. Reruns overwrite generated outputs. Untracked intermediate data stays in `.cache/`. The published results, paper and video can be inspected without downloading the archive.
+The runner regenerates the cohort, fits the baselines, selects penalties on validation, evaluates those decisions on test, and rebuilds aggregate CSVs and the paper's figure PDFs. It runs the [independent ranking audit](study/verify.py) and the exploratory allocation controls. Reruns overwrite generated outputs. Untracked intermediate data stays in `.cache/`. The paper and published results can be inspected without downloading the archive.
+
+After the original pipeline finishes, run `python -m study.paper_checks` to reproduce the [post hoc manuscript checks](results/paper-checks.json). These cover the omitted uniform validation dose, group eligibility and alignment, list turnover, observed tail hits, randomized ranking ties and positive-support eligibility.
 
 For a stage-by-stage run, use the following commands in order. The runner above sets BLAS/OpenMP thread counts to one before launching subprocesses.
 
