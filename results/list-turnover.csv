@@ -1,0 +1,7 @@
+change,users,new_pairs,tail_slots,tail_recipients,baseline_hits,taste_hits
+Identical,746,0,0,0,561,561
+Reordered only,1085,0,0,0,656,656
+One replacement,710,710,42,33,452,452
+Two or three,165,374,94,45,114,107
+Four or more,82,475,431,73,82,49
+All users,2788,1559,567,151,1865,1825

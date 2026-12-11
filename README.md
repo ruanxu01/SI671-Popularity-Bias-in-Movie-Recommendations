@@ -2,7 +2,7 @@
 
 For item-neighbor collaborative filtering, taste-scaled reranking reached **1,041 distinct movies versus 649** across 2,788 held-out users and retained **98.7% of baseline NDCG@10**. Of those users, 151 received a long-tail movie. None of the 567 tail slots matched an observed positive rating for its recipient.
 
-[Read the five-page paper](report/paper.pdf)
+[Read the 13-page final report](report/final-report.pdf) · [Editable LaTeX source](report/final-report.tex)
 
 ## Held-out results
 
@@ -31,7 +31,7 @@ python -m study
 
 The runner regenerates the cohort, fits the baselines, selects penalties on validation, evaluates those decisions on test, and rebuilds aggregate CSVs and the paper's figure PDFs. It runs the [independent ranking audit](study/verify.py) and the exploratory allocation controls. Reruns overwrite generated outputs. Untracked intermediate data stays in `.cache/`. The paper and published results can be inspected without downloading the archive.
 
-After the original pipeline finishes, run `python -m study.paper_checks` to reproduce the [post hoc manuscript checks](results/paper-checks.json). These cover the omitted uniform validation dose, group eligibility and alignment, list turnover, observed tail hits, randomized ranking ties and positive-support eligibility.
+After the original pipeline finishes, run `python -m study.paper_checks` to reproduce the [post hoc manuscript checks](results/paper-checks.json). These cover the omitted uniform validation dose, group eligibility and alignment, list turnover, observed tail hits, randomized ranking ties and positive-support eligibility. Run `python -m study.list_turnover` afterward for [the exploratory list comparison in Table 5](results/list-turnover.csv). To rebuild the PDF, run `pdflatex final-report.tex` twice from the `report` directory with both figure PDFs in place.
 
 For a stage-by-stage run, use the following commands in order. The runner above sets BLAS/OpenMP thread counts to one before launching subprocesses.
 

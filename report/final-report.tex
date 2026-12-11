@@ -1,0 +1,344 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1in,right=1in,top=1in,bottom=.95in,headheight=15pt,headsep=19pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,booktabs,tabularx,graphicx,xcolor,fancyhdr,titlesec}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{142F42}
+\definecolor{accent}{HTML}{006969}
+\definecolor{muted}{HTML}{465C68}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+ pdftitle={Popularity Bias in Movie Recommendations},pdfauthor={Shawn Ruan},
+ pdfsubject={SI 671 final project, Fall 2026}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}Popularity Bias in Movie Recommendations}
+\fancyhead[R]{\sffamily\small\color{muted}SI 671\enspace / \enspace Fall 2026}
+\fancyfoot[L]{\sffamily\small\color{muted}Shawn Ruan\enspace / \enspace University of Michigan}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\fancypagestyle{opening}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\titleformat{\section}{\sffamily\bfseries\LARGE\color{ink}}{\color{accent}\thesection}{.65em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{9pt}{8pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\setlength{\parskip}{5.2pt}\setlength{\parindent}{0pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\linespread{1.065}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}}
+\newcommand{\tabtitle}[1]{\par\refstepcounter{table}{\small\sffamily\bfseries\color{accent}Table \thetable\quad #1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\color{muted}#1\par}}
+\newcommand{\plot}[3]{\par\noindent\includegraphics[width=\linewidth]{figures/#1.pdf}\par\nopagebreak\refstepcounter{figure}\label{#2}{\small\color{muted}\textbf{\sffamily\color{accent}Figure \thefigure}\quad #3\par}}
+\newenvironment{grid}[1]{\par\begingroup\small\renewcommand{\arraystretch}{1.16}\setlength{\tabcolsep}{3.4pt}\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}#1@{}}\toprule}{\bottomrule\end{tabular*}\par\endgroup}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi: #1}}
+\newcommand{\repo}{\href{https://github.com/ruanxu01/SI671-Popularity-Bias-in-Movie-Recommendations}{GitHub repository}}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\raggedbottom
+\begin{document}
+\thispagestyle{opening}
+{\sffamily\bfseries\small\color{accent}SI 671 \enspace / \enspace DATA MINING\enspace \textperiodcentered\enspace FINAL PROJECT\hfill DECEMBER 2026\par}
+\vspace{5pt}
+{\fontsize{24}{27}\selectfont\sffamily\bfseries\color{ink}\raggedright Popularity Bias in Movie Recommendations\par}
+{\large\sffamily\color{muted}How far does a broader catalog reach?\par}
+{\sffamily\textbf{Shawn Ruan}\quad University of Michigan School of Information\par}
+\vspace{3pt}\hrule
+\subsection*{Abstract}
+A recommender can add hundreds of films across its lists while most viewers keep the same ten choices. I studied this distinction on MovieLens 32M by penalizing popular movies in three ranking models. I selected penalties on 2022 ratings and evaluated the resulting top-ten lists against 2023 ratings from 2,788 returning users. For item-based collaborative filtering, a penalty scaled to each user's history increased the number of distinct recommended films from 649 to 1,041 while retaining 98.7\% of baseline normalized discounted cumulative gain at ten (NDCG@10). Yet only 151 users received a long-tail film, defined here as one outside the most frequently rated fifth of the training catalog. None of the 567 long-tail recommendations matched a recorded positive rating by its recipient. Randomly reassigning the same penalties still reached 983 films on average. Matching penalties to taste mainly changed who received less popular recommendations. The experiment establishes broader representation in generated lists. Whether viewers would choose the additional films remains open.
+
+\section{Problem and objectives}
+Imagine opening a list of ten films after a recommender has doubled the number of titles it recommends across the platform. Your list could still contain the same ten films in the same order. The distinction matters for anyone deciding whether to adopt a reranking policy. A platform may want more of its catalog to circulate, while a viewer needs useful choices in the few positions available to them.
+
+I built a ranking experiment to answer three questions. \lead{First,} can a popularity penalty reduce the popularity of recommended movies while preserving at least 95\% of a model's baseline ranking accuracy? \lead{Second,} how much does that change expand the catalog, and how many users receive less frequently rated films? \lead{Third,} does matching the penalty to a user's history add anything beyond varying its size across users?
+
+The first two questions use a chronological evaluation with fixed models and a common candidate pool for each user. The third uses an exploratory reassignment experiment. Throughout the report, a recommendation means a position in a generated list. No MovieLens user saw a list as part of this study.
+
+\page{Prior work and the evaluation population}
+\subsection*{Why measure both films and people?}
+Abdollahpouri, Burke, and Mobasher studied personalized reranking as a way to increase long-tail representation while preserving accuracy~\cite{rerank}. A related study grouped users by their interest in popular items and found that recommendations could lean toward popular films even for people with less mainstream histories~\cite{groups}. These findings motivate two separate measurements here. Counting titles captures the range of films that enter lists. Comparing lists with each recipient's history reveals where the changes occur.
+
+Rating data impose a further limit. Users choose what to watch and rate, and earlier recommendations may have helped shape those choices~\cite{selection}. A rare film missing from a person's ratings could be a poor match or a film they have never encountered. I therefore measure retrieval of recorded preferences and keep that outcome separate from exposure in the generated lists.
+
+\subsection*{From the archive to a fixed training sample}
+GroupLens released MovieLens 32M in May 2024. The archive contains 32,000,204 ratings from 200,948 users across 87,585 films, ending October 12, 2023~\cite{data,history}. I used user IDs, movie IDs, star ratings and timestamps from \texttt{ratings.csv}, with titles from \texttt{movies.csv} for interpretation. The preparation script checks both files against the publisher's MD5 values and rejects repeated user--film pairs in the sample.
+
+Of the 4,313,538 ratings dated 2019--2021, I retained 3,233,827 by sampling 20,000 of the 26,651 users who rated at least ten films in that window. Sampling was uniform without replacement (seed 671) and used no future activity. Their ratings defined a training catalog of 55,997 films. A rating of at least four stars counts as positive. A positive is \emph{warm} if the film is in that catalog and \emph{cold} otherwise.
+
+\tabtitle{Eligibility and target counts after training}\label{cohort}
+\begin{grid}{lrr}
+Measure & Validation (2022) & Test (2023 through Oct.\ 12)\\\midrule
+Users with any rating & 4,111 & 3,122\\
+Users with a positive rating & 3,932 & 2,972\\
+Users with a warm positive & 3,861 & 2,788\\\addlinespace
+All ratings & 202,106 & 122,664\\
+Warm positive ratings & 70,276 & 36,048\\
+Cold positive ratings & 7,380 & 10,488\\
+Cold share of positive ratings & 9.5\% & 22.5\%\\
+\end{grid}
+\note{Each column starts from the same 20,000 sampled users. The first three rows count people. The remaining rows describe their ratings. All period boundaries use UTC.}
+
+\page{From rating histories to ranked lists}
+\subsection*{One candidate set per user}
+At the start of each evaluation period, I removed every film the user had previously rated, regardless of the rating. The 2,227,107 ratings before 2019 served only to make these exclusions. A film rated in 2022 also became ineligible in 2023. The fitted models, popularity counts and taste profiles stayed fixed at their 2019--2021 values. This design tests how a fixed model performs as time passes.
+
+I ranked every remaining training film for each user with at least one warm positive. This requirement keeps the recall denominator positive and makes the cohort identical across methods. The median test user had 55,593 candidates and six warm positives. Ranking the complete set lets a rarely rated film compete for a slot even when its model score is low. Sampling a small number of competitors would change that opportunity.
+
+\subsection*{Three ways to score a film}
+\lead{Rating count.} The first model gives film $i$ a score equal to its number of training ratings, $n_i$, including low ratings. Every user starts with the same order. Excluding previously rated movies is the only source of variation in the unpenalized lists. This baseline shows what a policy can accomplish with no information about which other films a user liked.
+
+\lead{Item neighbors.} Following the item-based collaborative filtering approach~\cite{item}, I represented each movie by the users who gave it at least four stars. If $a_i$ and $a_j$ count positive raters and $c_{ij}$ counts those in common, the edge weight is
+\[
+ w_{ij}=\frac{c_{ij}}{\sqrt{a_i a_j}}\cdot\frac{c_{ij}}{c_{ij}+20}.
+\]
+The first factor measures cosine similarity. The second gives less weight to small overlaps. A single shared rater multiplies the cosine by $1/21$, while 20 shared raters multiply it by $1/2$. For each source film I kept up to 60 positive-weight neighbors, excluding itself. The candidate's score sums incoming weights from films the user liked in training. A candidate with no link gets zero. Sparse matrix products and batched scoring keep the full catalog tractable.
+
+\lead{Explicit matrix factorization (MF).} A third model uses the full star scale~\cite{mf}. I subtracted the global mean and estimated user and film intercepts with eight alternating ridge sweeps. I then fit 12-dimensional user and item vectors to the observed residuals using eight alternating least-squares sweeps. Both stages used a ridge penalty of 12. Missing ratings contributed no error term. Ranking uses the item intercept plus the vector dot product, since the other terms are constant within a user. I repeated the fit with three Gaussian item initializations (mean 0, standard deviation 0.1, seeds 19, 37 and 73).
+
+\page{Popularity penalties and evaluation metrics}
+\subsection*{How a less popular film moves up}
+I measured film popularity on a log scale to compress differences among the most frequently rated films. For each user $u$, let $P_u$ contain their positive training films. The popularity of a film and the user's historical taste score are
+\[
+ p_i=\frac{\log(1+n_i)}{\log(1+\max_j n_j)},\qquad
+ t_u=\frac{1}{|P_u|}\sum_{i\in P_u}p_i .
+\]
+For the 17 users without a training positive, I used the mean popularity across all positive training interactions. A lower $t_u$ indicates a history of liking less frequently rated movies. It gives no direct evidence about a person's appetite for unfamiliar films today.
+
+I rescaled each user's eligible model scores to $[0,1]$ by subtracting the minimum and dividing by the range, using zero for a constant score. With $\tilde{s}_{ui}$ denoting this rescaled score, I ranked candidates by
+\[
+ s'_{ui}=\tilde{s}_{ui}-d_u p_i,\qquad
+ d_u=\begin{cases}
+ 0 & \text{baseline},\\
+ \lambda & \text{uniform penalty},\\
+ \lambda(1-t_u) & \text{taste-scaled penalty}.
+ \end{cases}
+\]
+Lower movie ID breaks exact ties. As an illustration, suppose a popular movie leads another by 0.04 in model score and by 0.20 in popularity. A penalty $d_u=0.30$ subtracts an extra 0.06 from the popular film, putting it 0.02 behind. A penalty of 0.10 leaves it 0.02 ahead. The same pair can therefore switch order for one viewer and stay in place for another.
+
+\subsection*{What counts as a successful ranking?}
+Let $R_u$ be the user's warm positives in the evaluation period and $h_{ur}$ indicate whether the film at rank $r$ belongs to $R_u$. I computed two measures for each user and averaged them with equal weight across users. Recall counts the fraction retrieved. NDCG also rewards placing a hit near the top~\cite{gain}.
+\[
+ \mathrm{Recall@10}_u=\frac{\sum_{r=1}^{10}h_{ur}}{|R_u|},\qquad
+ \mathrm{NDCG@10}_u=
+ \frac{\sum_{r=1}^{10}h_{ur}/\log_2(r+1)}
+ {\sum_{r=1}^{\min(10,|R_u|)}1/\log_2(r+1)}.
+\]
+I averaged $p_i$ over the ten slots to measure list popularity. \emph{Coverage} divides the number of distinct recommended films by 55,997. The \emph{head} contains the 11,200 most rated titles (top 20\%, rounded up, then ties by movie ID). The remaining 44,797 form the \emph{tail}. I counted both the share of slots in the tail and the users with any tail film. A user with five tail films contributes five slots and one recipient.
+
+\page{Choosing penalties on validation data}
+I set a tolerance of 5\% relative loss in NDCG@10 to give each model a limited amount of accuracy to trade for less popular lists. A relative threshold lets models with different baseline scores face the same proportional constraint. The threshold is an experimental choice. A viewer study would be needed to learn what loss users would accept.
+
+For each scorer and policy, I evaluated $\lambda\in\{0,.02,.05,.10,.20,.40,.80,1.20\}$ on 3,861 validation users. Among settings with at least 95\% of the scorer's baseline NDCG, I selected the one with the lowest mean list popularity, breaking ties toward smaller $\lambda$. For MF I averaged the three runs before selecting a single setting. This rule optimizes mean popularity. Coverage and user reach are separate outcomes.
+
+\plot{validation}{validation}{Each point represents a tested setting. Moving left means lower average popularity. Points above the dashed line retain at least 95\% of baseline NDCG. Open circles mark selected settings, some of which overlap near the baseline.}
+
+\tabtitle{Validation choices fixed before the 2023 test}\label{settings}
+\begin{grid}{lrrrr}
+ & Baseline NDCG & 95\% floor & Uniform $\lambda$ & Taste-scaled $\lambda$\\\midrule
+Rating count & .07635 & .07253 & .40 & 1.20\\
+Item neighbors & .10384 & .09865 & .40 & 1.20\\
+Explicit MF & .03936 & .03740 & .00 & .05\\
+\end{grid}
+
+\subsection*{What the grid leaves unresolved}
+For item neighbors, increasing the uniform penalty from .40 to .80 cut validation NDCG from .10327 to .08592, crossing the threshold. A later check at .60 yielded .09989 with popularity .84515. That setting met the threshold and reduced popularity further than either selected policy (.90412 uniform and .90051 taste-scaled). It also incurred a larger accuracy loss. I kept the original test choices. The test therefore compares the locked settings. It cannot tell us which policy performs better at matched accuracy.
+
+\page{Held-out accuracy and catalog coverage}
+Among the three unpenalized models, item neighbors earned the highest NDCG and recall. Their top-ten lists also illustrated the central tradeoff. Taste scaling reduced average popularity and expanded coverage, accompanied by a small decline in how highly the model ranked future positives.
+
+\tabtitle{Test performance for the 2,788 users with warm positives}\label{main}
+\begin{grid}{llrrrrr}
+Scorer & Policy & NDCG@10 & Recall@10 & Popularity & Tail (\%) & Coverage (\%)\\\midrule
+Count & Baseline & .07019 & .05343 & .9447 & .000 & .630\\
+& Uniform & .07010 & .05330 & .9439 & .115 & .618\\
+& Taste-scaled & .07005 & .05340 & .9405 & .516 & .621\\\addlinespace
+Neighbors & Baseline & .09099 & .06551 & .9129 & .039 & 1.159\\
+& Uniform & .09025 & .06582 & .8964 & 1.521 & 1.673\\
+& Taste-scaled & .08981 & .06529 & .8923 & 2.034 & 1.859\\\addlinespace
+Explicit MF & Baseline & .03157 & .02171 & .6818 & .005 & 1.476\\
+& Uniform & .03157 & .02171 & .6818 & .005 & 1.476\\
+& Taste-scaled & .03052 & .02104 & .6738 & .008 & 1.483\\
+\end{grid}
+\note{Popularity is the mean normalized log count. Tail is the percentage of 27,880 recommendation slots in the tail. Coverage is the percentage of 55,997 catalog titles reached. MF entries average three seed-specific measurements, including coverage. The selected uniform MF penalty was zero.}
+
+\subsection*{How large was the accuracy cost?}
+Taste scaling retained $0.08981/0.09099\approx98.7\%$ of baseline neighbor NDCG. The paired change was $-.00118$ (95\% interval $[-.00213,-.00028]$). The mean difference between taste-scaled NDCG and 95\% of baseline NDCG was $+.00337$ $[.00244,.00430]$. A measurable loss and a positive margin above the chosen floor are compatible. The recall change was smaller, $-.00022$ $[-.00154,.00115]$.
+
+Against the selected uniform penalty, taste scaling reduced popularity by .00413 $[-.00664,-.00172]$. Its NDCG difference of $-.00044$ $[-.00112,.00020]$ was less conclusive.
+
+I computed percentile intervals by resampling users with replacement 2,000 times (seed 1211). Each draw kept a user's policy and baseline results together. For MF I first averaged seeds within each user. These intervals condition on the sample used for fitting, the trained models, the selected settings and the time split. Distinct-title counts describe the union of the actual lists and have no user-level interval here.
+
+\subsection*{Why the scorer matters}
+The count model's taste-scaled lists were less popular on average, yet their catalog contracted from 353 to 348 films. MF had the lowest baseline popularity, but the ten films it recommended most often occupied over 43\% of slots in each run. A model can repeatedly favor a small group of moderately popular films. Mean popularity alone misses that concentration.
+
+\page{Which recommendations actually changed?}
+The neighbor model reached 392 more titles under taste scaling, a 60.4\% relative increase and a 0.70 percentage point gain in catalog coverage. The two descriptions convey different scales. Even after this increase, the lists collectively reached less than 2\% of the training catalog.
+
+\tabtitle{Catalog reach, user reach and recorded matches for item neighbors}\label{reach}
+\begin{grid}{lrrrrrr}
+Policy & All films & Tail films & Tail slots & Recipients & Tail hits & All hits\\\midrule
+Baseline & 649 & 11 & 11 & 3 & 0 & 1,865\\
+Uniform & 937 & 238 & 424 & 143 & 0 & 1,844\\
+Taste-scaled & 1,041 & 341 & 567 & 151 & 0 & 1,825\\
+\end{grid}
+\note{Film counts are distinct titles. Recipients received at least one tail film. A hit is a recommendation that its own recipient rated at least four stars in the test window.}
+
+Compared with the baseline, 434 titles entered the combined lists and 42 disappeared. Of the entrants, 352 appeared just once. Meanwhile the ten most frequently recommended films still occupied 19.59\% of slots, down from 20.02\%. Most of the catalog expansion came from films that appeared rarely, alongside a largely intact set of frequently recommended titles.
+
+\subsection*{A closer look at individual lists}
+I compared each test user's two lists, counting a replacement whenever a film entered that user's top ten. This exploratory breakdown groups users by the changes observed after reranking. Group membership was unknown before the experiment.
+
+\tabtitle{Turnover from baseline to taste scaling for item neighbors}\label{turnover}
+\begin{grid}{lrrrrr}
+Change to list & Users & New pairs & Tail slots & Base hits & Reranked hits\\\midrule
+Identical order and titles & 746 & 0 & 0 & 561 & 561\\
+Same titles, different order & 1,085 & 0 & 0 & 656 & 656\\
+One replacement & 710 & 710 & 42 & 452 & 452\\
+Two or three & 165 & 374 & 94 & 114 & 107\\
+Four or more & 82 & 475 & 431 & 82 & 49\\\midrule
+All users & 2,788 & 1,559 & 567 & 1,865 & 1,825\\
+\end{grid}
+\note{New pairs count films newly recommended to a particular user. Tail slots refer to the reranked list. Hit totals count matches at any rank and differ from user-averaged recall.}
+
+Just 82 users (2.9\%) accounted for 431 of the 567 tail slots (76.0\%). Across all lists, the 1,559 new pairs contained 51 hits and the displaced pairs contained 91, explaining the net loss of 40. The 151 tail recipients represent 5.4\% of test users. Zero observed tail hits leaves the value of those new options uncertain because the archive lacks judgments for unobserved pairs.
+
+\page{Who received the less popular films?}
+I divided the 20,000 training users into thirds by historical taste, with cutoffs of .7761 and .8516. Lower scores indicate less mainstream positive histories. The three groups started at almost equal sizes, but their chances of entering the test evaluation differed sharply.
+
+\tabtitle{Selection into the 2023 evaluation by training taste}\label{groupcounts}
+\begin{grid}{lrrrrrrr}
+Tertile & Training & Returned & Positive & Warm & Eligible & Cold share & History\\\midrule
+Lower & 6,667 & 1,952 & 1,854 & 1,735 & 26.0\% & 25.9\% & 189\\
+Middle & 6,666 & 886 & 852 & 800 & 12.0\% & 17.2\% & 150\\
+Upper & 6,667 & 284 & 266 & 253 & 3.8\% & 11.0\% & 83\\
+\end{grid}
+\note{Returned, positive and warm count users with any test rating, any positive and any warm positive. Eligible is warm users divided by training users. Cold share uses positive ratings as its denominator. History is the median number of training ratings among eligible users.}
+
+The lower group made up 62.2\% of test users. Its members had typically rated more than twice as many films in training as those in the upper group. Longer histories give a user more opportunities to accumulate links to candidates and can make the historical mean more stable. These differences complicate any attempt to attribute group outcomes to taste alone.
+
+\plot{groups}{groups}{Changes from the item-neighbor baseline within each taste group. Points show means and bars show pointwise 95\% paired bootstrap intervals. Negative values indicate a decline. The intervals compare each policy with its own baseline within a group.}
+
+Under taste scaling, 149 lower-group users, two middle-group users and no upper-group users received a tail film. In the lower group, average list popularity fell from .89954 to .86736. Mean NDCG fell by .00211 $[-.00364,-.00071]$, the largest observed mean loss. Of 1,735 users in that group, 127 lost NDCG, 115 gained and 1,493 saw no change in the metric. A flat NDCG can conceal substantial turnover if neither list retrieves a positive. The intervals in Figure~\ref{groups} do not test differences between groups.
+
+\page{Historical taste and the order of a list}
+\subsection*{Did recommendations move closer to past preferences?}
+I measured each user's signed gap as mean list popularity minus $t_u$. A positive gap places the list on the more popular side of the user's history. Because $t_u$ stays fixed, the change in this gap always equals the change in list popularity. To measure proximity, I also took the absolute value of each user's gap before averaging. This prevents errors on opposite sides of the historical mean from canceling.
+
+\tabtitle{Distance from each user's historical mean for item neighbors}\label{alignment}
+\begin{grid}{lrrrrr}
+& \multicolumn{2}{c}{Mean signed gap} & \multicolumn{2}{c}{Mean absolute gap} & Users closer\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Tertile & Baseline & Taste-scaled & Baseline & Taste-scaled & to history\\\midrule
+Lower & .23804 & .20586 & .23836 & .21699 & 46.4\%\\
+Middle & .12125 & .11921 & .12141 & .12151 & 15.5\%\\
+Upper & .06318 & .06299 & .06423 & .06403 & 5.9\%\\
+\end{grid}
+
+The lower group's average absolute gap shrank by .02137, though fewer than half its users moved closer. The middle group's signed gap narrowed while its average absolute gap grew slightly. A penalty can push some lists past the historical mean. Even exact agreement with a user's past average would say little about whether any particular recommendation is appealing.
+
+\subsection*{A ranking change that recall misses}
+Before evaluating the methods, I specified an example user at the median taste of the lower test group, breaking ties by user ID. This user's taste was .6801, with 16 warm test positives. Both penalties retained all ten baseline films and produced the same new order. Table~\ref{example} shows the relevant positions and the films that moved around the second hit.
+
+\tabtitle{Selected ranks for one user, shown in baseline order}\label{example}
+\begin{grid}{lrrrl}
+Movie & Popularity & Baseline & Reranked & Test hit\\\midrule
+The Shawshank Redemption & .9870 & 3 & 3 & Yes\\
+The Prestige & .9294 & 6 & 7 & No\\
+Forrest Gump & .9648 & 7 & 8 & Yes\\
+There Will Be Blood & .8581 & 8 & 6 & No\\
+\end{grid}
+
+Recall stayed at $2/16=.125$. The first hit still contributed $1/\log_2(4)=.50$ to discounted gain. Moving \emph{Forrest Gump} down one rank reduced the second hit's contribution from $1/\log_2(8)$ to $1/\log_2(9)$. Dividing by the same ideal gain for ten hits changed NDCG from .18341 to .17948. This example illustrates the ordering effect for one user. Table~\ref{turnover} gives the frequency of reorderings across the cohort.
+
+\page{Does assigning penalties by taste matter?}
+A taste-scaled policy changes both the size of the penalty and who receives it. The planned control gave everyone the same penalty using the mean taste of all training users, .7961. At $\lambda=1.20$, this yields $1.20(1-.7961)\approx.2446$. Test users had a lower mean taste of .7242. Their actual mean penalty was .3309. Comparing these policies therefore mixes the effect of a larger average penalty with the effect of personalization.
+
+\subsection*{Holding the average penalty fixed}
+After the primary evaluation, I ran two exploratory controls on the same neighbor scores. First, I gave every eligible user the common test mean of .3309. Second, I shuffled the actual penalties among the 2,788 users 32 times (seed 671031). Each shuffle preserved every penalty value while breaking its intended link to the recipient. No held-out rating value entered the penalty formula.
+
+\tabtitle{Effect of penalty assignment on the same 2023 users}\label{assignment}
+\begin{grid}{lrrrrr}
+Assignment & Mean penalty & NDCG@10 & Popularity & Tail (\%) & Films\\\midrule
+Common training mean & .2446 & .09112 & .9083 & .230 & 740\\
+Common test mean & .3309 & .09072 & .9041 & .621 & 822\\
+Shuffled, mean of 32 & .3309 & .09003 & .8939 & 1.912 & 983\\
+Assigned by taste & .3309 & .08981 & .8923 & 2.034 & 1,041\\
+\end{grid}
+\note{The last column counts distinct titles within each run. Shuffled runs reached 917--1,021 films. Their NDCG ranged from .08930 to .09073 and mean list popularity from .89179 to .89615.}
+
+Varying penalties at random raised average reach by 161 films relative to the common test mean. Assigning them by taste added another 58 relative to the shuffle mean and exceeded all 32 shuffled counts. These are descriptive differences on this cohort. The design had no prespecified test of superiority for catalog reach.
+
+For each user, I compared the assigned policy with their average across the 32 shuffles. Mean differences were $-.00021$ in NDCG $[-.00085,.00035]$ and $-.00166$ in popularity $[-.00400,.00061]$. Both intervals contain zero. They condition on these shuffles, and no equivalence margin was set.
+
+\subsection*{The differences were clearer by recipient}
+Compared with shuffling, taste assignment reduced mean list popularity by .00963 in the lower group and raised it by .01294 and .00677 in the middle and upper groups. Lower-group NDCG fell by .00089 $[-.00195,-.00009]$, while middle-group NDCG rose by .00121 $[.00059,.00189]$. The opposing changes help explain the small overall contrast. These exploratory intervals have no adjustment for multiple comparisons.
+
+\page{Robustness and limits of the evidence}
+\subsection*{Can unsupported films account for the wider catalog?}
+A film with zero neighbor weight can outrank a film with a weak positive score if the second film incurs a larger popularity penalty. Among tail slots, 125 of 424 under uniform reranking and 16 of 567 under taste scaling had zero neighbor weight. Many rare films also have identical rating counts. The tie rule can then influence which titles enter the combined lists.
+
+I tested these explanations separately, keeping the fitted graph, original normalization, head definition and selected penalties fixed. One check replaced movie ID with a single random catalog ordering (seed 6712023) for exact score ties. The other required positive neighbor weight and kept the original ID rule. This restriction reduced the median candidate count from 55,593 to 712.5. Even the smallest pool had 19 films, so all 2,788 users remained eligible.
+
+\tabtitle{Sensitivity of item-neighbor lists to ties and candidate eligibility}\label{robust}
+\begin{grid}{lrrrrr}
+& \multicolumn{2}{c}{Distinct films} & \multicolumn{2}{c}{Tail slots} & Taste-scaled\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Ranking rule & Uniform & Taste-scaled & Uniform & Taste-scaled & NDCG@10\\\midrule
+Original & 937 & 1,041 & 424 & 567 & .08981\\
+Random tie order & 951 & 1,067 & 424 & 567 & .08981\\
+Positive support only & 973 & 1,047 & 338 & 558 & .08988\\
+\end{grid}
+\note{The unpenalized baseline reached 649 films and occupied 11 tail slots under all three rules. The alternative rules were checked after the primary evaluation.}
+
+The increase in reach persisted under both checks. Randomizing ties changed the number of distinct films while leaving tail slots unchanged. Requiring support removed some rare candidates and allowed other films into the top ten, so distinct counts could rise even as tail slots fell. A positive edge supplies a model-based reason to consider a film. Only independent feedback could establish how the recipient would judge it.
+
+\subsection*{What the test population leaves out}
+The warm-target design excluded 10,488 of 46,536 positive test ratings and all 184 users whose positives were exclusively cold. A film can be cold simply because no sampled user rated it during training. Results therefore describe a fixed catalog for returning users. The head supplied 95.33\% of training ratings and 91.33\% of warm test positives. The evaluation rewards recovery of choices already concentrated in that head.
+
+Model comparisons also depend on the training objective. Explicit MF minimized squared rating error. Its baseline test NDCG ranged from .02994 to .03296 across initializations. The gap to item neighbors applies to these configurations and leaves open how a factor model trained directly for ranking would perform.
+
+\page{Conclusions and follow-up studies}
+\subsection*{What the experiment supports}
+For the item-neighbor model, the answer to the first question is yes. A simple popularity penalty widened the set of films reaching the top ten while keeping the average retrieval loss inside the chosen tolerance. The answer depends on what counts as reach. Nearly two thirds of users kept exactly the same ten titles, and the small group with at least four replacements accounted for most tail slots. A catalog-wide percentage would have hidden both observations.
+
+The assignment experiment qualifies the case for personalization. Much of the increase over a common penalty remained after random reassignment. Matching penalties to history shifted less popular films toward the group with the least mainstream ratings. That group also experienced a small average retrieval loss. I would use the taste-scaled policy as a candidate for a user study. The present data do not establish that it improves discovery or satisfaction.
+
+\subsection*{Three studies that would change the decision}
+\lead{Compare policies at the same accuracy.} Use a fresh time window and a finer validation grid near the 95\% floor, including uniform values between .40 and .80. Predefine a narrow band of achieved NDCG retention and compare policies within that band. Lock the choices before testing at the new cutoff. If a common penalty reaches as many users at comparable accuracy, the case for estimating individual penalties becomes weaker.
+
+\lead{Separate history length from taste.} Within each taste group, stratify users by training history length and number of positively supported candidates. Compare the changes in NDCG and tail reach using a common distribution of those strata. Repeat the analysis over several temporal splits and report how many users have comparable histories. A persistent difference within strata would give stronger evidence that activity alone cannot explain the pattern.
+
+\lead{Collect judgments on the films that changed.} Sample newly inserted and displaced films for the same viewers, including users with few replacements. Randomize display order and hide which policy selected each title. Ask separately about prior familiarity and willingness to watch, then measure satisfaction after viewing when possible. This design could distinguish a welcome discovery from an unfamiliar title that simply lacks a recorded rating.
+
+\subsection*{Individual contribution and AI assistance}
+As the sole student contributor, I was responsible for the research question, data preparation, model implementation, evaluation, interpretation and report. OpenAI Codex assisted with planning, coding, running and checking analyses, and drafting and revising the manuscript. I take responsibility for the submitted work and its interpretation.
+
+\clearpage
+\section*{Software and reproducibility}
+\addcontentsline{toc}{section}{Software and reproducibility}
+\lead{Inspect the study.} The \repo{} contains the Python implementation, protocol and aggregate results. Start with \texttt{PROTOCOL.md} and \texttt{config.json}. In \texttt{results/}, compare \texttt{validation.csv} with \texttt{selected.json} to check the choices locked at commit \texttt{9a9e424}. The file \texttt{test.csv} gives the main results, \texttt{inventory.csv} counts titles and \texttt{allocation.csv} records each shuffled assignment. The accompanying project archive also includes \texttt{list-turnover.csv} and its analysis script for Table~\ref{turnover}.
+
+\lead{Reproduce the results.} In a fresh Python 3.13 environment, put the official \href{https://grouplens.org/datasets/movielens/32m/}{MovieLens 32M} archive in the project root as \texttt{ml-32m.zip}. Keep it compressed and run the following commands from the extracted project directory. The last two commands reproduce the post hoc checks and the list comparison.
+\begin{small}
+\begin{verbatim}
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m study
+python -m study.paper_checks
+python -m study.list_turnover
+\end{verbatim}
+\end{small}
+The seven protocol tests passed. The ranking audit checked all 55,760 saved test lists across scorers, policies and seeds for duplicate, out-of-range and previously rated films. It also compared the top ten against a full sort for 12 sampled users per configuration. The checks assess implementation consistency. The bootstrap intervals measure how the results vary when resampling evaluated users.
+
+\begingroup
+\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{4pt}\setlength{\parskip}{0pt}
+\bibitem{rerank} H. Abdollahpouri, R. Burke and B. Mobasher. Managing popularity bias in recommender systems with personalized re-ranking. 2019. \href{https://arxiv.org/abs/1901.07555}{arXiv:1901.07555}.
+\bibitem{groups} H. Abdollahpouri, M. Mansoury, R. Burke and B. Mobasher. The unfairness of popularity bias in recommendation. 2019. \href{https://arxiv.org/abs/1907.13286}{arXiv:1907.13286}.
+\bibitem{selection} T. Schnabel, A. Swaminathan, A. Singh, N. Chandak and T. Joachims. Recommendations as treatments: Debiasing learning and evaluation. \emph{ICML}, 2016. \href{https://proceedings.mlr.press/v48/schnabel16.html}{PMLR 48, 1670--1679}.
+\bibitem{data} GroupLens Research, University of Minnesota. \href{https://grouplens.org/datasets/movielens/32m/}{MovieLens 32M dataset} and \href{https://files.grouplens.org/datasets/movielens/ml-32m-README.html}{release documentation}. May 2024.
+\bibitem{history} F. M. Harper and J. A. Konstan. The MovieLens datasets: History and context. \emph{ACM Transactions on Interactive Intelligent Systems} 5(4), Article 19, 2015. \doi{10.1145/2827872}.
+\bibitem{item} B. Sarwar, G. Karypis, J. Konstan and J. Riedl. Item-based collaborative filtering recommendation algorithms. \emph{WWW}, 285--295, 2001. \doi{10.1145/371920.372071}.
+\bibitem{mf} Y. Koren, R. Bell and C. Volinsky. Matrix factorization techniques for recommender systems. \emph{Computer} 42(8), 30--37, 2009. \doi{10.1109/MC.2009.263}.
+\bibitem{gain} K. J\"arvelin and J. Kek\"al\"ainen. Cumulated gain-based evaluation of IR techniques. \emph{ACM Transactions on Information Systems} 20(4), 422--446, 2002. \doi{10.1145/582415.582418}.
+\end{thebibliography}
+\endgroup
+\end{document}
